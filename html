@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O‘zbegim Taomlari QR — Milliy Oshxona va Mangal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind dark mode konfiguratsiyasi va Inter shriftini ulash
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Kunduzgi rejim orqa foni */
+    .uz-bg-pattern {
+      position: relative;
+      background-color: #0b1111;
+      background-image:
+        linear-gradient(to bottom, rgba(11, 17, 17, 0.58), rgba(11, 17, 17, 0.72)),
+        url('./image_111103.png'),
+        url('https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=1600&q=85');
+      background-size: cover, cover, cover;
+      background-position: center, center, center;
+      background-repeat: no-repeat, no-repeat, no-repeat;
+      background-attachment: fixed, fixed, fixed;
+    }
+
+    /* Tungi rejim orqa foni */
+    html.dark .uz-bg-pattern {
+      background-color: #070b0b;
+      background-image:
+        linear-gradient(to bottom, rgba(7, 11, 11, 0.68), rgba(7, 11, 11, 0.80)),
+        url('./image_111103.png'),
+        url('https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=1600&q=85');
+      background-size: cover, cover, cover;
+      background-position: center, center, center;
+      background-repeat: no-repeat, no-repeat, no-repeat;
+      background-attachment: fixed, fixed, fixed;
+    }
+
+    /* Scrollbar yashirish */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tugmalar va rasmlar uchun o'z shaklidagi ramka uslublari */
+    .shaped-btn {
+      border-width: 2px !important;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 6px 14px -4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .shaped-btn:hover {
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.55), 0 8px 18px -4px rgba(249, 115, 22, 0.35);
+    }
+
+    .shaped-img-frame {
+      border: 2px solid #eab386;
+      box-shadow: 0 4px 12px -3px rgba(180, 100, 40, 0.18);
+    }
+
+    /* Taom kartochkasi uslubi */
+    .dish-card-shell {
+      background-color: #fbf7f1;
+      border: 2px solid #f7caa0;
+      box-shadow: 0 12px 28px -8px rgba(120, 72, 30, 0.14);
+    }
+
+    html.dark .dish-card-shell {
+      background-color: #1c1815;
+      border-color: rgba(249, 115, 22, 0.45);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* + Qo'shish pill tugmasi */
+    .add-pill-btn {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #f97316, 0 6px 14px -3px rgba(234, 88, 12, 0.4);
+    }
+    .add-pill-btn:hover {
+      box-shadow: 0 0 0 2.5px #ea580c, 0 8px 18px -3px rgba(234, 88, 12, 0.5);
+    }
+
+    /* Chop etish sozlamalari */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printableReceiptArea, #printableReceiptArea * {
+        visibility: visible !important;
+      }
+      #printableReceiptArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body class="uz-bg-pattern min-h-screen text-stone-900 dark:text-stone-100 transition-colors">
+  <!-- Asosiy ilova konteyneri -->
+  <div id="app"></div>
+
+  <!-- Global Modal oynasi -->
+  <div id="globalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" onclick="if(event.target===this) closeModal()">
+    <div id="globalModalContent" class="w-full max-w-lg rounded-3xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800 p-6 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- Xabarnoma (Toast) qutisi -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-zinc-900 text-white px-4 py-3 text-xs font-bold shadow-xl border border-zinc-700"></div>
+
+  <script>
+    // LocalStorage kaliti
+    const STORAGE_KEY = 'ozbegim_taomlari_qr_v4';
+
+    // Ko'p tilli matnlar (O'zbekcha va Ruscha)
+    const TRANSLATIONS = {
+      uz: {
+        brandSub: 'Milliy oshxona va mangal',
+        table: 'STOL',
+        status: 'Holat',
+        cart: 'Savat',
+        staff: 'Xodimlar',
+        heroBadge: 'JONLI QR MENYU',
+        heroTitle2: 'O‘zbegim taomlari',
+        heroDesc: 'Taomlarni tanlang va bir teginishda buyurtma bering — oshpazlarimiz hoziroq tayyorlashni boshlaydi.',
+        callWaiter: 'Ofitsiant chaqirish',
+        getReceipt: 'Chekni olish',
+        askBill: 'Hisob so‘rash',
+        searchPlaceholder: 'Taom qidirish (masalan: Palov, Shashlik, Somsa, Choy)...',
+        add: '+ Qo‘shish',
+        prepMin: 'daq',
+        outOfStock: 'Tugagan',
+        menuNav: 'Menyu',
+        kitchenNav: 'Oshxona',
+        waiterNav: 'Ofitsiant',
+        adminNav: 'Admin',
+        qrNav: 'QR-kodlar',
+        logout: 'Chiqish'
+      },
+      ru: {
+        brandSub: 'Национальная кухня и мангал',
+        table: 'СТОЛ',
+        status: 'Статус',
+        cart: 'Корзина',
+        staff: 'Персонал',
+        heroBadge: 'ЖИВОЕ QR-МЕНЮ',
+        heroTitle2: 'Узбегим таомлари',
+        heroDesc: 'Выберите блюда и закажите в одно касание — наши повара сразу начнут приготовление.',
+        callWaiter: 'Позвать официанта',
+        getReceipt: 'Получить чек',
+        askBill: 'Попросить счёт',
+        searchPlaceholder: 'Поиск блюд (например: Плов, Шашлык, Самса, Чай)...',
+        add: '+ Добавить',
+        prepMin: 'мин',
+        outOfStock: 'Нет в наличии',
+        menuNav: 'Меню',
+        kitchenNav: 'Кухня',
+        waiterNav: 'Официант',
+        adminNav: 'Админ',
+        qrNav: 'QR-коды',
+        logout: 'Выйти'
+      }
+    };
+
+    // Taom kategoriyalari
+    const CATEGORIES = [
+      { id: 'all', label: 'Barchasi', color: 'bg-orange-600 text-white border-orange-600' },
+      { id: 'hot', label: 'Issiq taomlar', color: 'bg-amber-600 text-white border-amber-600' },
+      { id: 'mangal', label: 'Shashlik & Mangal', color: 'bg-rose-600 text-white border-rose-600' },
+      { id: 'pastry', label: 'Somsa & Xamirli', color: 'bg-yellow-600 text-white border-yellow-600' },
+      { id: 'salad', label: 'Salatlar', color: 'bg-emerald-600 text-white border-emerald-600' },
+      { id: 'drink', label: 'Ichimliklar', color: 'bg-cyan-600 text-white border-cyan-600' },
+      { id: 'dessert', label: 'Shirinliklar', color: 'bg-purple-600 text-white border-purple-600' }
+    ];
+
+    // Standart menyu taomlari
+    const DEFAULT_MENU = [
+      {
+        id: 'm1',
+        name: 'Samarqandcha To‘y Oshi',
+        category: 'hot',
+        station: 'hot',
+        price: 42000,
+        prepTime: 12,
+        hit: true,
+        available: true,
+        desc: 'Zig‘ir yog‘ida dimlangan qo‘y go‘shti, sariq sabzi, no‘xat va mayizli an’anaviy osh.',
+        options: ['1 porsiya', '1.5 porsiya (+12 000)', 'Qazi bilan (+15 000)'],
+        img: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'm2',
+        name: 'Qovurg‘a Mangal (Maxsus)',
+        category: 'mangal',
+        station: 'mangal',
+        price: 68000,
+        prepTime: 18,
+        hit: true,
+        available: true,
+        desc: 'Ko‘mirda qizartirib pishirilgan barra qo‘y qovurg‘alari, sabzavot va maxsus sous bilan.',
+        options: ['1 porsiya (350g)', 'Katta set (700g)'],
+        img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'm3',
+        name: 'Qo‘y go‘shtli assorti shashlik',
+        category: 'mangal',
+        station: 'mangal',
+        price: 55000,
+        prepTime: 15,
+        hit: true,
+        available: true,
+        desc: 'Jaz, qiyma va tovuq qanotchalaridan iborat issiq mangal assorti.',
+        options: ['1 set (4 six)', 'Oilaviy (8 six)'],
+        img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'm4',
+        name: 'Olot Tandir Somsasi',
+        category: 'pastry',
+        station: 'hot',
+        price: 14000,
+        prepTime: 8,
+        hit: true,
+        available: true,
+        desc: 'Yupqa qatlamli xamir, mayda to‘g‘ralgan mol go‘shti va dumba yog‘i bilan tandirda yopilgan.',
+        options: ['Mol go‘shtli', 'Qo‘y go‘shtli'],
+        img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'm5',
+        name: 'Uyg‘urcha Cho‘zma Lag‘mon',
+        category: 'hot',
+        station: 'hot',
+        price: 36000,
+        prepTime: 14,
+        hit: false,
+        available: true,
+        desc: 'Qo‘lda cho‘zilgan xamir, barra sabzavotlar va xushbo‘y ziravorli qaylasi bilan.',
+        options: ['Standart', 'Achchiqroq'],
+        img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'm6',
+        name: 'Achchiq-chuchuk Salati',
+        category: 'salad',
+        station: 'bar',
+        price: 15000,
+        prepTime: 5,
+        hit: false,
+        available: true,
+        desc: 'Pishgan qizil pomidor, yupqa to‘g‘ralgan piyoz, rayhon va achchiq qalampir.',
+        options: ['Qalampirli', 'Qalampirsiz'],
+        img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'm7',
+        name: 'Limonli Ko‘k Choy (Choynak)',
+        category: 'drink',
+        station: 'bar',
+        price: 12000,
+        prepTime: 4,
+        hit: true,
+        available: true,
+        desc: '95-sonli sara ko‘k choy, yangi kesilgan limon va novvot bilan.',
+        options: ['Limonli', 'Limonsiz'],
+        img: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'm8',
+        name: 'Asalli Paxlava va Yong‘oq',
+        category: 'dessert',
+        station: 'bar',
+        price: 22000,
+        prepTime: 4,
+        hit: false,
+        available: true,
+        desc: 'Tog‘ asali va qovurilgan yong‘oq mag‘zi bilan tayyorlangan sharqona shirinlik.',
+        options: ['1 porsiya (3 dona)'],
+        img: 'https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    // Standart ofitsiantlar ro'yxati
+    const DEFAULT_WAITERS = [
+      { id: 'w1', name: 'Sardor', percent: 7, tables: [1, 2, 3, 4] },
+      { id: 'w2', name: 'Madina', percent: 7, tables: [5, 6, 7, 8] },
+      { id: 'w3', name: 'Javohir', percent: 6, tables: [9, 10, 11, 12] }
+    ];
+
+    // Boshlang'ich holatni yaratish
+    function defaultState() {
+      return {
+        menu: JSON.parse(JSON.stringify(DEFAULT_MENU)),
+        orders: [],
+        calls: [],
+        reviews: [
+          { id: 'r1', table: 3, stars: 5, comment: 'Osh va shashlik juda mazali, xizmat ham tezkor!', time: '19:40' }
+        ],
+        waiters: JSON.parse(JSON.stringify(DEFAULT_WAITERS)),
+        pins: {
+          kitchen: '1111',
+          waiter: '2222',
+          admin: '0000'
+        }
+      };
+    }
+
+    // Xotiradan holatni xavfsiz yuklash
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          menu: Array.isArray(parsed.menu) && parsed.menu.length ? parsed.menu : defaultState().menu,
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          calls: Array.isArray(parsed.calls) ? parsed.calls : [],
+          reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+          waiters: Array.isArray(parsed.waiters) && parsed.waiters.length ? parsed.waiters : defaultState().waiters,
+          pins: parsed.pins && parsed.pins.admin ? parsed.pins : { kitchen: '1111', waiter: '2222', admin: '0000' }
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    // Ilova holati o'zgaruvchilari
+    let state = loadState();
+    let lang = 'uz';
+    let darkMode = false;
+    let currentTable = Number(new URLSearchParams(window.location.search).get('table')) || 5;
+    let currentView = 'menu'; // menu | kitchen | waiter | admin | qr
+    let currentRole = null; // null | kitchen | waiter | admin
+    let selectedCategory = 'all';
+    let searchQuery = '';
+    let kitchenStationFilter = 'all';
+    let cart = [];
+
+    // Tarjima yordamchi funksiyasi
+    function t(key) {
+      return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS.uz[key] || key;
+    }
+
+    // XSS himoyasi uchun HTML matnni tozalash
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Summani so'm formatida ko'rsatish
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('uz-UZ') + ' so‘m';
+    }
+
+    // Holatni saqlash va qayta chizish
+    function saveState(shouldRender = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('LocalStorage saqlashda xatolik:', e);
+      }
+      if (shouldRender) render();
+    }
+
+    // Toast bildirishnoma chiqarish
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.innerHTML = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3600);
+    }
+
+    // Modal oynani ochish
+    function openModal(html) {
+      const modal = document.getElementById('globalModal');
+      const content = document.getElementById('globalModalContent');
+      if (!modal || !content) return;
+      content.innerHTML = html;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // Modal oynani yopish
+    function closeModal() {
+      const modal = document.getElementById('globalModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Kunduzgi / Tungi rejimni almashtirish
+    function toggleDarkMode() {
+      darkMode = !darkMode;
+      document.documentElement.classList.toggle('dark', darkMode);
+      render();
+    }
+
+    // Tilni o'zgartirish
+    function changeLang(newLang) {
+      lang = newLang;
+      render();
+    }
+
+    // Stol tanlash oynasini ochish
+    function openTableSelector() {
+      let btns = '';
+      for (let i = 1; i <= 12; i++) {
+        const active = i === currentTable ? 'bg-orange-600 text-white border-orange-600' : 'bg-white dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 hover:border-orange-500';
+        btns += `<button onclick="selectTable(${i})" class="py-3 rounded-2xl border font-extrabold text-sm transition ${active}">${i}-STOL</button>`;
+      }
+      openModal(`
+        <h3 class="font-extrabold text-xl mb-1">🪑 Stol raqamini tanlang</h3>
+        <p class="text-xs text-stone-500 mb-4">Buyurtmalar va hisob-chek tanlangan stolga biriktiriladi.</p>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">${btns}</div>
+      `);
+    }
+
+    // Stolni tanlash
+    function selectTable(num) {
+      currentTable = num;
+      closeModal();
+      render();
+    }
+
+    // Bo'limga o'tish va PIN autentifikatsiyasi
+    function navigateTo(view) {
+      if (view === 'menu') {
+        currentView = 'menu';
+        render();
+        return;
+      }
+      const requiredRole = view === 'qr' ? 'admin' : view;
+      if (currentRole === 'admin' || currentRole === requiredRole) {
+        currentView = view;
+        render();
+        return;
+      }
+      openStaffLoginModal(requiredRole, view);
+    }
+
+    // Xodimlar PIN-kod kiritish oynasi
+    function openStaffLoginModal(requiredRole, targetView) {
+      const roleTitles = {
+        kitchen: 'Oshxona (KDS)',
+        waiter: 'Ofitsiant paneli',
+        admin: 'Admin boshqaruv'
+      };
+      const hints = {
+        kitchen: state.pins.kitchen || '1111',
+        waiter: state.pins.waiter || '2222',
+        admin: state.pins.admin || '0000'
+      };
+      openModal(`
+        <h3 class="font-extrabold text-xl mb-1">🔐 Xodimlar kirishi</h3>
+        <p class="text-xs text-stone-500 mb-4"><b>${esc(roleTitles[requiredRole] || 'Bo‘lim')}</b> uchun 4 xonali PIN-kodni kiriting (kod: <b>${esc(hints[requiredRole])}</b>)</p>
+        <input id="staffPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+          onkeydown="if(event.key==='Enter') verifyStaffPin('${requiredRole}', '${targetView}')"
+          class="w-full text-center tracking-[0.5em] font-extrabold text-lg px-4 py-3 rounded-2xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 mb-2 focus:outline-none focus:border-orange-500">
+        <p id="staffPinError" class="hidden text-xs font-bold text-rose-600 mb-3">❌ PIN-kod noto‘g‘ri! Qayta urinib ko‘ring.</p>
+        <div class="flex gap-2 justify-end mt-2">
+          <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 text-xs font-bold">Bekor qilish</button>
+          <button onclick="verifyStaffPin('${requiredRole}', '${targetView}')" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">Kirish</button>
+        </div>
+      `);
+      setTimeout(() => {
+        const inp = document.getElementById('staffPinInput');
+        if (inp) inp.focus();
+      }, 40);
+    }
+
+    // PIN-kodni tekshirish
+    function verifyStaffPin(requiredRole, targetView) {
+      const inp = document.getElementById('staffPinInput');
+      const errEl = document.getElementById('staffPinError');
+      const entered = (inp ? inp.value : '').trim();
+      const rolePin = state.pins[requiredRole];
+      const adminPin = state.pins.admin;
+
+      if (entered === rolePin || entered === adminPin) {
+        currentRole = entered === adminPin ? 'admin' : requiredRole;
+        currentView = targetView;
+        closeModal();
+        render();
+      } else {
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+        if (errEl) errEl.classList.remove('hidden');
+      }
+    }
+
+    // Xodimlar rejimidan chiqish
+    function logoutStaff() {
+      currentRole = null;
+      currentView = 'menu';
+      render();
+      showToast('🔒 Xodimlar rejimidan chiqildi.');
+    }
+
+    // Xodimlar bo'limlari menyusi
+    function openStaffMenu() {
+      openModal(`
+        <h3 class="font-extrabold text-xl mb-1">🔐 Xodimlar va Boshqaruv</h3>
+        <p class="text-xs text-stone-500 mb-4">Bo‘limni tanlang va PIN-kod orqali kiring:</p>
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <button onclick="closeModal(); navigateTo('kitchen')" class="p-4 rounded-2xl border border-stone-200 dark:border-zinc-700 hover:border-orange-500 bg-orange-50/50 dark:bg-zinc-900 text-left transition">
+            <div class="text-2xl mb-1">👨‍🍳</div>
+            <div class="font-bold text-sm">Oshxona (KDS)</div>
+            <div class="text-[11px] text-stone-500 font-semibold">PIN: ${esc(state.pins.kitchen)}</div>
+          </button>
+          <button onclick="closeModal(); navigateTo('waiter')" class="p-4 rounded-2xl border border-stone-200 dark:border-zinc-700 hover:border-orange-500 bg-orange-50/50 dark:bg-zinc-900 text-left transition">
+            <div class="text-2xl mb-1">🛎️</div>
+            <div class="font-bold text-sm">Ofitsiant</div>
+            <div class="text-[11px] text-stone-500 font-semibold">PIN: ${esc(state.pins.waiter)}</div>
+          </button>
+          <button onclick="closeModal(); navigateTo('admin')" class="p-4 rounded-2xl border border-stone-200 dark:border-zinc-700 hover:border-orange-500 bg-orange-50/50 dark:bg-zinc-900 text-left transition">
+            <div class="text-2xl mb-1">📊</div>
+            <div class="font-bold text-sm">Admin panel</div>
+            <div class="text-[11px] text-stone-500 font-semibold">PIN: ${esc(state.pins.admin)}</div>
+          </button>
+          <button onclick="closeModal(); navigateTo('qr')" class="p-4 rounded-2xl border border-stone-200 dark:border-zinc-700 hover:border-orange-500 bg-orange-50/50 dark:bg-zinc-900 text-left transition">
+            <div class="text-2xl mb-1">📱</div>
+            <div class="font-bold text-sm">QR-kodlar</div>
+            <div class="text-[11px] text-stone-500 font-semibold">Admin PIN: ${esc(state.pins.admin)}</div>
+          </button>
+        </div>
+      `);
+    }
+
+    // Taom tafsiloti oynasini ochish
+    function openDishModal(dishId) {
+      const dish = state.menu.find(m => m.id === dishId);
+      if (!dish || !dish.available) return;
+      const opts = dish.options && dish.options.length ? dish.options : ['Standart'];
+      openModal(`
+        <img src="${esc(dish.img)}" onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80'" class="w-full h-48 object-cover rounded-2xl mb-4">
+        <div class="flex items-start justify-between gap-2 mb-1">
+          <h3 class="font-extrabold text-xl">${esc(dish.name)}</h3>
+          <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold">🕒 ${dish.prepTime} ${t('prepMin')}</span>
+        </div>
+        <p class="text-xs text-stone-600 dark:text-stone-400 mb-3">${esc(dish.desc)}</p>
+        <div class="font-black text-lg text-orange-600 mb-3">${formatMoney(dish.price)}</div>
+        <label class="block text-xs font-bold mb-1.5">Porsiya / Tanlov:</label>
+        <select id="dishOptionSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold mb-3">
+          ${opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}
+        </select>
+        <label class="block text-xs font-bold mb-1.5">Oshpazga maxsus izoh (ixtiyoriy):</label>
+        <input id="dishNoteInput" type="text" placeholder="Masalan: piyozsiz, achchiqroq..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs mb-4">
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 text-xs font-bold">Bekor qilish</button>
+          <button onclick="confirmAddToCart('${dish.id}')" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">Savatga qo‘shish</button>
+        </div>
+      `);
+    }
+
+    // Bir bosishda savatga qo'shish
+    function quickAddToCart(dishId) {
+      const dish = state.menu.find(m => m.id === dishId);
+      if (!dish || !dish.available) return;
+      const defaultOpt = (dish.options && dish.options[0]) || 'Standart';
+      addItemToCart(dish, defaultOpt, '');
+    }
+
+    // Modaldan savatga qo'shishni tasdiqlash
+    function confirmAddToCart(dishId) {
+      const dish = state.menu.find(m => m.id === dishId);
+      if (!dish) return;
+      const opt = document.getElementById('dishOptionSelect')?.value || 'Standart';
+      const note = (document.getElementById('dishNoteInput')?.value || '').trim();
+      addItemToCart(dish, opt, note);
+      closeModal();
+    }
+
+    // Savatga element qo'shish
+    function addItemToCart(dish, option, note) {
+      let extra = 0;
+      const match = option.match(/\+\s*([\d\s]+)/);
+      if (match) {
+        extra = Number(match[1].replace(/\s+/g, '')) || 0;
+      }
+      const unitPrice = dish.price + extra;
+      const existing = cart.find(c => c.id === dish.id && c.option === option && c.note === note);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: dish.id,
+          name: dish.name,
+          station: dish.station || 'hot',
+          prepTime: dish.prepTime || 10,
+          unitPrice,
+          option,
+          note,
+          qty: 1
+        });
+      }
+      render();
+      showToast(`✅ <b>${esc(dish.name)}</b> savatga qo‘shildi!`);
+    }
+
+    // Savatdagi taom sonini o'zgartirish
+    function updateCartQty(idx, delta) {
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      openCartModal();
+      render();
+    }
+
+    // Savat oynasini ochish
+    function openCartModal() {
+      if (cart.length === 0) {
+        openModal(`
+          <div class="text-center py-6">
+            <div class="text-4xl mb-2">🛒</div>
+            <h3 class="font-extrabold text-lg mb-1">Savatingiz bo‘sh</h3>
+            <p class="text-xs text-stone-500 mb-4">Menyudan yoqtirgan taomlaringizni tanlang.</p>
+            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-extrabold">Menyuga qaytish</button>
+          </div>
+        `);
+        return;
+      }
+      const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const serviceFee = Math.round(subtotal * 0.1);
+      const total = subtotal + serviceFee;
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-xl">🛒 Savat (${currentTable}-STOL)</h3>
+          <button onclick="cart=[]; closeModal(); render();" class="text-xs font-bold text-rose-600 hover:underline">Tozalash</button>
+        </div>
+        <div class="space-y-2.5 mb-4 max-h-64 overflow-y-auto pr-1">
+          ${cart.map((item, idx) => `
+            <div class="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm">${esc(item.name)}</div>
+                <div class="text-[11px] text-stone-500">${esc(item.option)} ${item.note ? `• <i>${esc(item.note)}</i>` : ''}</div>
+                <div class="text-xs font-extrabold text-orange-600 mt-0.5">${formatMoney(item.unitPrice * item.qty)}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="updateCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-stone-100 dark:bg-zinc-800 font-extrabold">−</button>
+                <span class="font-extrabold text-sm w-5 text-center">${item.qty}</span>
+                <button onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-orange-600 text-white font-extrabold">+</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="p-3.5 rounded-2xl bg-orange-50/70 dark:bg-zinc-900 border border-orange-200 dark:border-zinc-800 text-xs space-y-1 mb-4">
+          <div class="flex justify-between"><span>Taomlar qiymati:</span><b>${formatMoney(subtotal)}</b></div>
+          <div class="flex justify-between"><span>Xizmat haqi (10%):</span><b>${formatMoney(serviceFee)}</b></div>
+          <div class="flex justify-between text-sm font-black text-orange-600 pt-1 border-t border-orange-200 dark:border-zinc-700">
+            <span>Jami to‘lov:</span><span>${formatMoney(total)}</span>
+          </div>
+        </div>
+        <button onclick="submitOrder()" class="w-full py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm shadow-lg shadow-orange-600/25">
+          🔥 Buyurtmani oshxonaga yuborish
+        </button>
+      `);
+    }
+
+    // Buyurtmani yuborish
+    function submitOrder() {
+      if (!cart.length) return;
+      const maxPrepMin = Math.max(...cart.map(c => Number(c.prepTime) || 10));
+      const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const serviceFee = Math.round(subtotal * 0.1);
+      const total = subtotal + serviceFee;
+      const now = Date.now();
+
+      const newOrder = {
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        table: currentTable,
+        items: JSON.parse(JSON.stringify(cart)),
+        subtotal,
+        serviceFee,
+        total,
+        status: 'accepted', // accepted -> coming -> delivered
+        paid: false,
+        paymentMethod: null,
+        createdAt: now,
+        readyAt: now + maxPrepMin * 60 * 1000,
+        prepMinutes: maxPrepMin
+      };
+
+      state.orders.unshift(newOrder);
+      cart = [];
+      saveState(true);
+      closeModal();
+      showToast(`🔥 Buyurtma <b>#${newOrder.id}</b> qabul qilindi! Tayyorlanish vaqti: <b>${maxPrepMin} daqiqa</b>.`);
+    }
+
+    // Jonli taymer va buyurtma holatini har soniyada tekshirish
+    setInterval(() => {
+      let changed = false;
+      const now = Date.now();
+      state.orders.forEach(order => {
+        if (order.status === 'accepted' && now >= order.readyAt) {
+          order.status = 'coming';
+          changed = true;
+        }
+      });
+      if (changed) {
+        saveState(false);
+        render();
+      } else {
+        updateLiveTimersDOM();
+      }
+    }, 1000);
+
+    // Qolgan vaqtni MM:SS formatida hisoblash
+    function formatRemaining(readyAt) {
+      const diff = Math.max(0, Math.floor((readyAt - Date.now()) / 1000));
+      const mins = String(Math.floor(diff / 60)).padStart(2, '0');
+      const secs = String(diff % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    // DOM ichidagi taymerlarni qayta chizmasdan yangilash
+    function updateLiveTimersDOM() {
+      document.querySelectorAll('[data-ready-at]').forEach(el => {
+        const readyAt = Number(el.getAttribute('data-ready-at'));
+        if (readyAt) {
+          el.textContent = formatRemaining(readyAt);
+        }
+      });
+    }
+
+    // Oshpaz buyurtmani tayyor deb belgilashi -> Ofitsiantga o'tadi
+    function chefMarkReady(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = 'coming';
+      order.readyAt = Date.now();
+      saveState(true);
+      showToast(`✅ <b>${order.table}-STOL</b> buyurtmasi tayyor bo‘ldi va <b>Ofitsiant</b> profiliga uzatildi!`);
+    }
+
+    // Ofitsiant mijozga yetkazganini belgilashi
+    function waiterMarkDelivered(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = 'delivered';
+      saveState(true);
+      showToast(`🍽️ <b>${order.table}-STOL</b> buyurtmasi mijozga yetkazildi!`);
+    }
+
+    // Ofitsiant chaqirish yoki hisob so'rash
+    function callWaiter(type) {
+      const label = type === 'bill' ? 'Hisob / Chek so‘rovi' : 'Ofitsiant chaqiruvi';
+      state.calls.unshift({
+        id: 'CALL-' + Date.now(),
+        table: currentTable,
+        type,
+        label,
+        time: new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }),
+        resolved: false
+      });
+      saveState(true);
+      showToast(`🛎️ <b>${currentTable}-STOL</b> uchun <b>${label}</b> ofitsiantga yuborildi!`);
+    }
+
+    // Ofitsiant chaqiruvini yakunlash
+    function resolveWaiterCall(callId) {
+      const call = state.calls.find(c => c.id === callId);
+      if (!call) return;
+      call.resolved = true;
+      saveState(true);
+      if (call.type === 'bill') {
+        openReceiptModal(call.table);
+      } else {
+        showToast(`✅ ${call.table}-STOL so‘rovi bajarildi.`);
+      }
+    }
+
+    // Mijoz buyurtma holati modalini ochish
+    function openOrderStatusModal() {
+      const tableOrders = state.orders.filter(o => o.table === currentTable && !o.paid);
+      if (!tableOrders.length) {
+        openModal(`
+          <div class="text-center py-6">
+            <div class="text-4xl mb-2">🕒</div>
+            <h3 class="font-extrabold text-lg mb-1">${currentTable}-STOL bo‘yicha faol buyurtma yo‘q</h3>
+            <p class="text-xs text-stone-500 mb-4">Taom buyurtma qilganingizdan so‘ng bu yerda jonli taymer ko‘rinadi.</p>
+            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-extrabold">Yopish</button>
+          </div>
+        `);
+        return;
+      }
+
+      openModal(`
+        <h3 class="font-extrabold text-xl mb-1">🕒 Buyurtma holati (${currentTable}-STOL)</h3>
+        <p class="text-xs text-stone-500 mb-4">Taom tayyor bo‘lish vaqti jonli ravishda yangilanadi.</p>
+        <div class="space-y-3 mb-4">
+          ${tableOrders.map(o => renderOrderTrackerCard(o)).join('')}
+        </div>
+        <div class="flex justify-between gap-2">
+          <button onclick="closeModal(); openReceiptModal(${currentTable})" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">🧾 Chekni olish va To‘lash</button>
+          <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 text-xs font-bold">Yopish</button>
+        </div>
+      `);
+    }
+
+    // Buyurtma treker kartochkasi
+    function renderOrderTrackerCard(o) {
+      let badgeHtml = '';
+      if (o.status === 'accepted') {
+        badgeHtml = `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">⏳ Qabul qilindi • <b data-ready-at="${o.readyAt}">${formatRemaining(o.readyAt)}</b></span>`;
+      } else if (o.status === 'coming') {
+        badgeHtml = `<span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold animate-pulse">🏃‍♂️ Kelmoqda (Ofitsiant yo‘lda)</span>`;
+      } else {
+        badgeHtml = `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ Yetkazildi</span>`;
+      }
+
+      return `
+        <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-extrabold text-sm">${esc(o.id)}</span>
+            ${badgeHtml}
+          </div>
+          <ul class="text-xs text-stone-600 dark:text-stone-300 space-y-1 mb-2">
+            ${o.items.map(i => `<li>• <b>${i.qty} × ${esc(i.name)}</b> (${esc(i.option)})</li>`).join('')}
+          </ul>
+          <div class="text-right font-black text-xs text-orange-600">Jami: ${formatMoney(o.total)}</div>
+        </div>
+      `;
+    }
+
+    // Chek, Chop etish va Click QR avto-to'lov oynasi
+    function openReceiptModal(tableNum) {
+      const unpaidOrders = state.orders.filter(o => o.table === tableNum && !o.paid);
+      if (!unpaidOrders.length) {
+        openModal(`
+          <div class="text-center py-6">
+            <div class="text-4xl mb-2">🧾</div>
+            <h3 class="font-extrabold text-lg mb-1">${tableNum}-STOL uchun to‘lanmagan chek topilmadi</h3>
+            <p class="text-xs text-stone-500 mb-4">Barcha buyurtmalar to‘langan yoki hali buyurtma berilmagan.</p>
+            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-extrabold">Yopish</button>
+          </div>
+        `);
+        return;
+      }
+
+      const allItems = unpaidOrders.flatMap(o => o.items);
+      const subtotal = unpaidOrders.reduce((s, o) => s + o.subtotal, 0);
+      const serviceFee = unpaidOrders.reduce((s, o) => s + o.serviceFee, 0);
+      const grandTotal = unpaidOrders.reduce((s, o) => s + o.total, 0);
+      const clickPayload = encodeURIComponent(`CLICK_PAY:OZBEGIM_TAOMLARI:STOL_${tableNum}:SUMMA_${grandTotal}`);
+      const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${clickPayload}`;
+
+      openModal(`
+        <div id="printableReceiptArea" class="p-4 rounded-2xl bg-white text-stone-900 border border-stone-200 mb-4">
+          <div class="text-center border-b border-dashed border-stone-300 pb-3 mb-3">
+            <div class="font-black text-lg">🔥 O‘ZBEGIM TAOMLARI QR</div>
+            <div class="text-[11px] text-stone-500">Milliy oshxona va mangal • ${tableNum}-STOL</div>
+            <div class="text-[11px] text-stone-400">${new Date().toLocaleString('uz-UZ')}</div>
+          </div>
+          <div class="space-y-1.5 text-xs border-b border-dashed border-stone-300 pb-3 mb-3">
+            ${allItems.map(item => `
+              <div class="flex justify-between gap-2">
+                <span>${item.qty} × ${esc(item.name)}</span>
+                <span class="font-bold">${formatMoney(item.unitPrice * item.qty)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="space-y-1 text-xs mb-3">
+            <div class="flex justify-between text-stone-600"><span>Taomlar jami:</span><span>${formatMoney(subtotal)}</span></div>
+            <div class="flex justify-between text-stone-600"><span>Xizmat haqi (10%):</span><span>${formatMoney(serviceFee)}</span></div>
+            <div class="flex justify-between text-base font-black pt-1 border-t border-stone-200">
+              <span>JAMI TO‘LOV:</span><span>${formatMoney(grandTotal)}</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-center justify-center pt-2 border-t border-dashed border-stone-300">
+            <img src="${qrImg}" alt="Click QR" class="w-32 h-32 rounded-xl border border-stone-200 p-1 mb-1">
+            <div class="text-[11px] font-extrabold text-sky-600">CLICK QR orqali tezkor to‘lov</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="window.print()" class="py-3 rounded-2xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold">🖨️ Chekni chop etish</button>
+          <button onclick="processClickAutoPay(${tableNum})" class="py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">💳 Click QR avto-to‘lov</button>
+        </div>
+      `);
+    }
+
+    // Click QR orqali avto-to'lovni yakunlash
+    function processClickAutoPay(tableNum) {
+      let paidCount = 0;
+      state.orders.forEach(o => {
+        if (o.table === tableNum && !o.paid) {
+          o.paid = true;
+          o.status = 'delivered';
+          o.paymentMethod = 'Click QR';
+          paidCount++;
+        }
+      });
+      state.calls.forEach(c => {
+        if (c.table === tableNum && c.type === 'bill') c.resolved = true;
+      });
+      saveState(true);
+      if (paidCount > 0) {
+        openFeedbackModal(tableNum);
+      } else {
+        closeModal();
+      }
+    }
+
+    // Mijoz baholash oynasini ochish
+    function openFeedbackModal(tableNum) {
+      openModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-2">🎉</div>
+          <h3 class="font-extrabold text-xl mb-1">To‘lov muvaffaqiyatli amalga oshirildi!</h3>
+          <p class="text-xs text-stone-500 mb-4">Xizmatimiz va taomlarimizni baholang:</p>
+          <div id="starRow" class="flex justify-center gap-2 text-3xl mb-3">
+            ${[1, 2, 3, 4, 5].map(s => `<button onclick="selectReviewStar(${s})" data-star="${s}" class="star-btn text-amber-400 hover:scale-110 transition">★</button>`).join('')}
+          </div>
+          <input type="hidden" id="selectedStarVal" value="5">
+          <textarea id="reviewCommentInput" rows="2" placeholder="Fikr va takliflaringizni yozib qoldiring..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs mb-3"></textarea>
+          <div class="flex gap-2 justify-center">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 text-xs font-bold">O‘tkazib yuborish</button>
+            <button onclick="submitReview(${tableNum})" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">Bahoni yuborish</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // Yulduzchani tanlash
+    function selectReviewStar(val) {
+      const inp = document.getElementById('selectedStarVal');
+      if (inp) inp.value = String(val);
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        const s = Number(btn.getAttribute('data-star'));
+        btn.classList.toggle('text-amber-400', s <= val);
+        btn.classList.toggle('text-stone-300', s > val);
+      });
+    }
+
+    // Bahoni saqlash
+    function submitReview(tableNum) {
+      const stars = Number(document.getElementById('selectedStarVal')?.value || 5);
+      const comment = (document.getElementById('reviewCommentInput')?.value || '').trim() || 'A’lo darajada!';
+      state.reviews.unshift({
+        id: 'REV-' + Date.now(),
+        table: tableNum,
+        stars,
+        comment,
+        time: new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState(true);
+      closeModal();
+      showToast('⭐ Rahmat! Fikringiz qabul qilindi.');
+    }
+
+    // Admin: Yangi taom qo'shish
+    function addNewDish() {
+      const name = (document.getElementById('newDishName')?.value || '').trim();
+      const price = Number(document.getElementById('newDishPrice')?.value || 0);
+      const prepTime = Number(document.getElementById('newDishPrep')?.value || 12);
+      const category = document.getElementById('newDishCat')?.value || 'hot';
+      const img = 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=900&q=80';
+      if (!name || price <= 0) {
+        showToast('⚠️ Taom nomi va narxini to‘g‘ri kiriting.');
+        return;
+      }
+      const station = category === 'mangal' ? 'mangal' : (['salad', 'drink', 'dessert'].includes(category) ? 'bar' : 'hot');
+      state.menu.unshift({
+        id: 'm-' + Date.now(),
+        name,
+        category,
+        station,
+        price,
+        prepTime,
+        hit: false,
+        available: true,
+        desc: 'Oshpazlarimiz tomonidan yangi tayyorlangan milliy taom.',
+        options: ['1 porsiya'],
+        img
+      });
+      saveState(true);
+      showToast(`✅ <b>${esc(name)}</b> menyuga qo‘shildi!`);
+    }
+
+    // Admin: Taom sotuvda/stop-list holatini o'zgartirish
+    function toggleDishStock(dishId) {
+      const d = state.menu.find(x => x.id === dishId);
+      if (!d) return;
+      d.available = !d.available;
+      saveState(true);
+    }
+
+    // Admin: Taomni o'chirish
+    function deleteDish(dishId) {
+      state.menu = state.menu.filter(x => x.id !== dishId);
+      cart = cart.filter(c => c.id !== dishId);
+      saveState(true);
+    }
+
+    // Admin: Yangi ofitsiant qo'shish
+    function addWaiterStaff() {
+      const name = (document.getElementById('newWaiterName')?.value || '').trim();
+      const percent = Number(document.getElementById('newWaiterPercent')?.value || 7);
+      const tablesRaw = (document.getElementById('newWaiterTables')?.value || '').trim();
+      const tables = tablesRaw.split(',').map(n => Number(n.trim())).filter(n => n > 0);
+      if (!name) {
+        showToast('⚠️ Ofitsiant ismini kiriting.');
+        return;
+      }
+      state.waiters.push({
+        id: 'w-' + Date.now(),
+        name,
+        percent: Math.max(0, Math.min(100, percent)),
+        tables: tables.length ? tables : [1]
+      });
+      saveState(true);
+      showToast(`✅ Ofitsiant <b>${esc(name)}</b> qo‘shildi.`);
+    }
+
+    // Admin: Ofitsiant foizi va stollarini yangilash
+    function updateWaiterShare(waiterId) {
+      const w = state.waiters.find(x => x.id === waiterId);
+      if (!w) return;
+      const pct = Number(document.getElementById(`wpct_${waiterId}`)?.value ?? w.percent);
+      const tblStr = document.getElementById(`wtbl_${waiterId}`)?.value ?? w.tables.join(',');
+      w.percent = Math.max(0, Math.min(100, pct));
+      w.tables = tblStr.split(',').map(n => Number(n.trim())).filter(n => n > 0);
+      saveState(true);
+      showToast(`✅ <b>${esc(w.name)}</b> ma’lumotlari saqlandi.`);
+    }
+
+    // Admin: Xodimlar PIN-kodlarini saqlash
+    function saveStaffPins() {
+      const k = (document.getElementById('pinKitchenInput')?.value || '').trim();
+      const w = (document.getElementById('pinWaiterInput')?.value || '').trim();
+      const a = (document.getElementById('pinAdminInput')?.value || '').trim();
+      if (!/^\d{4}$/.test(k) || !/^\d{4}$/.test(w) || !/^\d{4}$/.test(a)) {
+        openModal(`<p class="text-sm font-bold text-rose-600 mb-3">Har bir PIN-kod aniq 4 ta raqamdan iborat bo‘lishi kerak.</p><button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold">Yopish</button>`);
+        return;
+      }
+      state.pins = { kitchen: k, waiter: w, admin: a };
+      saveState(true);
+      showToast('🔐 Xodimlar PIN-kodlari yangilandi.');
+    }
+
+    // Admin: Buyurtmalar hisobotini CSV formatida yuklash
+    function exportOrdersCsv() {
+      const rows = [['Buyurtma ID', 'Stol', 'Summa', 'Holat', 'To‘lov']];
+      state.orders.forEach(o => {
+        rows.push([o.id, o.table, o.total, o.status, o.paid ? 'To‘langan' : 'Ochiq']);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ozbegim_hisobot.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Yuqori panel (Header) renderi
+    function renderHeader() {
+      const cartCount = cart.reduce((s, i) => s + i.qty, 0);
+      const activeTableOrders = state.orders.filter(o => o.table === currentTable && !o.paid).length;
+
+      return `
+        <header class="sticky top-0 z-30 backdrop-blur-md bg-[#faf6f0]/90 dark:bg-[#161310]/90 border-b border-stone-200/80 dark:border-zinc-800">
+          <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brend -->
+            <div onclick="navigateTo('menu')" class="flex items-center gap-3 cursor-pointer">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white text-xl shadow-md shadow-orange-600/20">🔥</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-black text-lg tracking-tight">O‘zbegim <span class="text-orange-600">Taomlari</span></span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 text-[10px] font-black">QR</span>
+                </div>
+                <div class="text-[11px] text-stone-500 font-medium">${t('brandSub')}</div>
+              </div>
+            </div>
+
+            <!-- O'ng tarafdagi boshqaruv tugmalari -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openTableSelector()" class="shaped-btn px-4 py-2 rounded-full bg-white/95 dark:bg-zinc-900 hover:bg-amber-50 text-stone-800 dark:text-stone-100 border-amber-400 dark:border-amber-500 text-xs font-extrabold active:scale-95 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                🪑 ${currentTable}-${t('table')}
+              </button>
+
+              <button onclick="openOrderStatusModal()" class="shaped-btn px-4 py-2 rounded-full bg-white/95 dark:bg-zinc-900 hover:bg-teal-50 text-teal-800 dark:text-teal-300 border-teal-500 dark:border-teal-400 text-xs font-extrabold active:scale-95 transition flex items-center gap-1.5">
+                🕒 ${t('status')}
+                ${activeTableOrders > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-teal-600 text-white text-[10px]">${activeTableOrders}</span>` : ''}
+              </button>
+
+              <button onclick="openCartModal()" class="shaped-btn px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white border-amber-200/80 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
+                🛍️ ${t('cart')}
+                <span class="px-1.5 py-0.5 rounded-full bg-white/95 text-orange-600 text-[10px] font-black">${cartCount}</span>
+              </button>
+
+              <button onclick="openStaffMenu()" class="shaped-btn px-4 py-2 rounded-full bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 text-white border-amber-400/70 text-xs font-extrabold active:scale-95 transition">
+                🔐 ${t('staff')}
+              </button>
+
+              <select onchange="changeLang(this.value)" class="shaped-btn px-3 py-2 rounded-full border-stone-400 dark:border-zinc-600 bg-white/95 dark:bg-zinc-900 text-xs font-extrabold cursor-pointer">
+                <option value="uz" ${lang === 'uz' ? 'selected' : ''}>UZ</option>
+                <option value="ru" ${lang === 'ru' ? 'selected' : ''}>RU</option>
+              </select>
+
+              <button onclick="toggleDarkMode()" class="shaped-btn w-9 h-9 rounded-full border-amber-400/80 dark:border-zinc-600 bg-white/95 dark:bg-zinc-900 text-xs active:scale-95 transition flex items-center justify-center">
+                ${darkMode ? '☀️' : '🌙'}
+              </button>
+
+              ${currentRole ? `
+                <button onclick="logoutStaff()" class="shaped-btn px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white border-rose-200 text-xs font-extrabold active:scale-95 transition">
+                  ${t('logout')}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${currentRole ? `
+            <div class="bg-stone-100/90 dark:bg-zinc-900/90 border-t border-stone-200 dark:border-zinc-800">
+              <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                <button onclick="navigateTo('menu')" class="px-3.5 py-1.5 rounded-xl ${currentView === 'menu' ? 'bg-orange-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-zinc-800'}">🍽️ ${t('menuNav')}</button>
+                <button onclick="navigateTo('kitchen')" class="px-3.5 py-1.5 rounded-xl ${currentView === 'kitchen' ? 'bg-orange-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-zinc-800'}">👨‍🍳 ${t('kitchenNav')}</button>
+                <button onclick="navigateTo('waiter')" class="px-3.5 py-1.5 rounded-xl ${currentView === 'waiter' ? 'bg-orange-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-zinc-800'}">🛎️ ${t('waiterNav')}</button>
+                <button onclick="navigateTo('admin')" class="px-3.5 py-1.5 rounded-xl ${currentView === 'admin' ? 'bg-orange-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-zinc-800'}">📊 ${t('adminNav')}</button>
+                <button onclick="navigateTo('qr')" class="px-3.5 py-1.5 rounded-xl ${currentView === 'qr' ? 'bg-orange-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-zinc-800'}">📱 ${t('qrNav')}</button>
+              </div>
+            </div>
+          ` : ''}
+        </header>
+      `;
+    }
+
+    // Mijoz menyu sahifasi renderi
+    function renderMenuView() {
+      const filtered = state.menu.filter(item => {
+        const matchCat = selectedCategory === 'all' || item.category === selectedCategory;
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      const activeOrders = state.orders.filter(o => o.table === currentTable && !o.paid);
+
+      return `
+        <main class="max-w-7xl mx-auto px-4 py-6">
+          <!-- Hero Banner -->
+          <section class="relative rounded-[2rem] overflow-hidden shadow-xl mb-6 min-h-[230px] flex items-center bg-zinc-900">
+            <img src="./image_f5d6de.jpg" onerror="this.src='https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1600&q=85'" alt="O'zbegim taomlari" class="absolute inset-0 w-full h-full object-cover opacity-85">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/25"></div>
+            <div class="relative z-10 p-6 sm:p-10 max-w-2xl text-white">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-600/90 border border-amber-200/70 text-[11px] font-black tracking-wider uppercase mb-3">
+                <span>● ${currentTable}-${t('table')}</span>
+                <span>•</span>
+                <span>${t('heroBadge')}</span>
+              </div>
+              <h1 class="text-4xl sm:text-6xl font-black leading-tight mb-3 text-orange-400">
+                ${t('heroTitle2')}
+              </h1>
+              <p class="text-xs sm:text-sm text-stone-200 max-w-lg leading-relaxed">
+                ${t('heroDesc')}
+              </p>
+            </div>
+          </section>
+
+          <!-- Qidiruv va tezkor stol amallari -->
+          <section class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3 mb-4">
+            <div class="relative flex-1">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+              <input type="text" value="${esc(searchQuery)}" oninput="searchQuery=this.value; render();" placeholder="${t('searchPlaceholder')}"
+                class="w-full pl-11 pr-4 py-3.5 rounded-full bg-[#faf6f0]/95 dark:bg-[#1a1714] border-2 border-orange-400/70 dark:border-zinc-700 text-xs sm:text-sm font-medium shadow-sm focus:outline-none focus:border-orange-500">
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="callWaiter('waiter')" class="shaped-btn px-5 py-3.5 rounded-full bg-white/95 hover:bg-amber-50 dark:bg-zinc-900 border-amber-400 dark:border-amber-500 text-xs font-extrabold active:scale-95 transition">
+                🔔 ${t('callWaiter')}
+              </button>
+              <button onclick="openReceiptModal(${currentTable})" class="shaped-btn px-5 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border-emerald-200/80 text-xs font-extrabold active:scale-95 transition">
+                🧾 ${t('getReceipt')}
+              </button>
+              <button onclick="callWaiter('bill')" class="shaped-btn px-5 py-3.5 rounded-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white border-amber-200/80 text-xs font-extrabold active:scale-95 transition">
+                💳 ${t('askBill')}
+              </button>
+            </div>
+          </section>
+
+          <!-- Kategoriyalar paneli -->
+          <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+            ${CATEGORIES.map(cat => {
+              const active = selectedCategory === cat.id;
+              return `
+                <button onclick="selectedCategory='${cat.id}'; render();"
+                  class="shaped-btn whitespace-nowrap px-4 py-2.5 rounded-full text-xs font-extrabold transition ${active ? cat.color + ' border-white/80' : 'bg-[#faf6f0]/95 dark:bg-zinc-900 border-stone-300 dark:border-zinc-700 hover:border-orange-400'}">
+                  ${esc(cat.label)}
+                </button>
+              `;
+            }).join('')}
+          </section>
+
+          <!-- Joriy stol faol buyurtmalari -->
+          ${activeOrders.length > 0 ? `
+            <section class="mb-6 p-4 rounded-3xl bg-[#faf6f0]/95 dark:bg-[#1a1714] border border-orange-300 dark:border-orange-800 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="font-extrabold text-sm sm:text-base">🔥 ${currentTable}-STOL faol buyurtmalari</h2>
+                <button onclick="openReceiptModal(${currentTable})" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">🧾 Chekni olish va To‘lash</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${activeOrders.map(o => renderOrderTrackerCard(o)).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- Taomlar gridi -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${filtered.map(dish => `
+              <article class="dish-card-shell group rounded-[1.75rem] p-3.5 transition flex flex-col justify-between">
+                <div>
+                  <div onclick="openDishModal('${dish.id}')" class="shaped-img-frame relative h-52 sm:h-56 w-full rounded-[1.25rem] overflow-hidden cursor-pointer bg-stone-200 mb-4">
+                    <img src="${esc(dish.img)}" onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80'" alt="${esc(dish.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-bold">
+                      🕒 ${dish.prepTime} ${t('prepMin')}
+                    </div>
+                    ${dish.hit ? `
+                      <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-orange-600 text-white text-[11px] font-extrabold shadow">
+                        🔥 Hit
+                      </div>
+                    ` : ''}
+                    ${!dish.available ? `
+                      <div class="absolute inset-0 bg-black/65 flex items-center justify-center text-white font-black text-sm uppercase">
+                        ${t('outOfStock')}
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div class="px-1.5">
+                    <h3 onclick="openDishModal('${dish.id}')" class="font-extrabold text-lg sm:text-xl text-stone-900 dark:text-stone-100 mb-1 cursor-pointer hover:text-orange-600 transition">${esc(dish.name)}</h3>
+                    <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 line-clamp-1 mb-4">${esc(dish.desc)}</p>
+                  </div>
+                </div>
+                <div class="px-1.5 pt-3.5 pb-1 border-t border-stone-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
+                  <span class="font-extrabold text-base sm:text-lg text-orange-600 dark:text-orange-400">${formatMoney(dish.price)}</span>
+                  <button onclick="quickAddToCart('${dish.id}')" ${!dish.available ? 'disabled' : ''}
+                    class="add-pill-btn px-5 py-2.5 rounded-full disabled:bg-stone-400 text-white text-xs sm:text-sm font-extrabold active:scale-95 transition">
+                    ${t('add')}
+                  </button>
+                </div>
+              </article>
+            `).join('')}
+          </section>
+        </main>
+      `;
+    }
+
+    // Oshxona (KDS) sahifasi renderi
+    function renderKitchenView() {
+      const cookingOrders = state.orders.filter(o => o.status === 'accepted');
+
+      return `
+        <main class="max-w-7xl mx-auto px-4 py-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 class="text-2xl font-black">👨‍🍳 Oshxona ekrani (KDS)</h1>
+              <p class="text-xs text-stone-500">Tayyor bo‘lgan taomni «Tayyor» tugmasi orqali ofitsiant profiliga uzating.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${[
+                { id: 'all', label: 'Barchasi' },
+                { id: 'hot', label: 'Issiq / Xamir' },
+                { id: 'mangal', label: 'Mangal' },
+                { id: 'bar', label: 'Bar' }
+              ].map(st => `
+                <button onclick="kitchenStationFilter='${st.id}'; render();"
+                  class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${kitchenStationFilter === st.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-[#faf6f0] dark:bg-zinc-900 border-stone-200 dark:border-zinc-700'}">
+                  ${st.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${cookingOrders.length === 0 ? `
+            <div class="p-10 rounded-3xl bg-[#faf6f0]/95 dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800 text-center">
+              <div class="text-4xl mb-2">🍳</div>
+              <h3 class="font-extrabold text-lg">Hozircha tayyorlanayotgan buyurtmalar yo‘q</h3>
+              <p class="text-xs text-stone-500">Mijozlar buyurtma berganda bu yerda avtomatik paydo bo‘ladi.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${cookingOrders.map(order => {
+                const stationItems = kitchenStationFilter === 'all'
+                  ? order.items
+                  : order.items.filter(i => i.station === kitchenStationFilter);
+                if (!stationItems.length) return '';
+                return `
+                  <div class="p-5 rounded-3xl bg-[#faf6f0]/95 dark:bg-[#1a1714] border-2 border-amber-400 shadow-md flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="font-black text-lg text-indigo-700 dark:text-indigo-400">${order.table}-STOL</span>
+                        <span class="px-3 py-1 rounded-full bg-zinc-900 text-white text-xs font-extrabold">⏳ <b data-ready-at="${order.readyAt}">${formatRemaining(order.readyAt)}</b></span>
+                      </div>
+                      <ul class="space-y-1.5 text-xs mb-4">
+                        ${stationItems.map(i => `
+                          <li class="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800">
+                            <b>${i.qty} × ${esc(i.name)}</b> <span class="text-stone-500">(${esc(i.option)})</span>
+                            ${i.note ? `<div class="text-rose-600 font-bold mt-0.5">Izoh: ${esc(i.note)}</div>` : ''}
+                          </li>
+                        `).join('')}
+                      </ul>
+                    </div>
+                    <button onclick="chefMarkReady('${order.id}')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
+                      ✅ Tayyor (Ofitsiantga uzatish)
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </main>
+      `;
+    }
+
+    // Ofitsiant paneli renderi
+    function renderWaiterView() {
+      const comingOrders = state.orders.filter(o => o.status === 'coming');
+      const activeCalls = state.calls.filter(c => !c.resolved);
+
+      return `
+        <main class="max-w-7xl mx-auto px-4 py-6">
+          <h1 class="text-2xl font-black mb-1">🛎️ Ofitsiant paneli</h1>
+          <p class="text-xs text-stone-500 mb-6">Tayyor bo‘lgan taomlarni stolga olib boring va mijoz chaqiruvlariga javob bering.</p>
+
+          <!-- Mijoz chaqiruvlari va chek so'rovlari -->
+          <section class="mb-6">
+            <h2 class="font-extrabold text-base mb-3">🔔 Mijoz chaqiruvlari va Chek so‘rovlari (${activeCalls.length})</h2>
+            ${activeCalls.length === 0 ? `
+              <div class="p-4 rounded-2xl bg-[#faf6f0]/90 dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800 text-xs text-stone-500">Faol chaqiruvlar yo‘q.</div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${activeCalls.map(c => `
+                  <div class="p-4 rounded-2xl bg-[#faf6f0] dark:bg-[#1a1714] border-2 ${c.type === 'bill' ? 'border-orange-500' : 'border-sky-500'} flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-black text-base">${c.table}-STOL</div>
+                      <div class="text-xs font-bold ${c.type === 'bill' ? 'text-orange-600' : 'text-sky-600'}">${esc(c.label)} • ${esc(c.time)}</div>
+                    </div>
+                    <button onclick="resolveWaiterCall('${c.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                      ${c.type === 'bill' ? '🧾 Chek olib borildi' : '✅ Qabul qilindi'}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- Stolga olib boriladigan tayyor buyurtmalar -->
+          <section class="mb-6">
+            <h2 class="font-extrabold text-base mb-3">🍽️ Stolga olib boriladigan tayyor buyurtmalar (${comingOrders.length})</h2>
+            ${comingOrders.length === 0 ? `
+              <div class="p-6 rounded-2xl bg-[#faf6f0]/90 dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800 text-xs text-stone-500">Hozircha olib borishga tayyor buyurtma yo‘q.</div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${comingOrders.map(o => `
+                  <div class="p-5 rounded-3xl bg-[#faf6f0] dark:bg-[#1a1714] border-2 border-blue-500 shadow-md">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-black text-lg text-blue-700 dark:text-blue-400">${o.table}-STOL</span>
+                      <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">🏃‍♂️ Mijozga olib boring</span>
+                    </div>
+                    <ul class="text-xs space-y-1 mb-4">
+                      ${o.items.map(i => `<li>• <b>${i.qty} × ${esc(i.name)}</b></li>`).join('')}
+                    </ul>
+                    <button onclick="waiterMarkDelivered('${o.id}')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                      ✅ Yetkazildi
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- Stollar holati -->
+          <section>
+            <h2 class="font-extrabold text-base mb-3">🪑 Stollar holati va Chek</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+              ${Array.from({ length: 12 }, (_, idx) => idx + 1).map(tbl => {
+                const unpaid = state.orders.filter(o => o.table === tbl && !o.paid);
+                const sum = unpaid.reduce((s, o) => s + o.total, 0);
+                return `
+                  <div class="p-3.5 rounded-2xl bg-[#faf6f0]/95 dark:bg-[#1a1714] border ${unpaid.length ? 'border-orange-500' : 'border-stone-200 dark:border-zinc-800'}">
+                    <div class="font-black text-sm mb-1">${tbl}-STOL</div>
+                    <div class="text-[11px] font-bold ${unpaid.length ? 'text-orange-600' : 'text-stone-400'} mb-2">
+                      ${unpaid.length ? formatMoney(sum) : 'Bo‘sh'}
+                    </div>
+                    ${unpaid.length ? `<button onclick="openReceiptModal(${tbl})" class="w-full py-1.5 rounded-lg bg-orange-600 text-white text-[11px] font-extrabold">🧾 Chek</button>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    // Admin boshqaruv paneli renderi
+    function renderAdminView() {
+      const paidOrders = state.orders.filter(o => o.paid);
+      const openOrders = state.orders.filter(o => !o.paid);
+      const totalRevenue = paidOrders.reduce((s, o) => s + o.total, 0);
+      const foodRevenue = paidOrders.reduce((s, o) => s + o.subtotal, 0);
+      const serviceRevenue = paidOrders.reduce((s, o) => s + o.serviceFee, 0);
+      const avgCheck = paidOrders.length ? Math.round(totalRevenue / paidOrders.length) : 0;
+
+      let totalWaitersEarned = 0;
+      const waiterStats = state.waiters.map(w => {
+        const wOrders = paidOrders.filter(o => w.tables.includes(o.table));
+        const tablesTotal = wOrders.reduce((s, o) => s + o.total, 0);
+        const earned = Math.round(tablesTotal * (w.percent / 100));
+        totalWaitersEarned += earned;
+        return { ...w, tablesTotal, earned, ordersCount: wOrders.length };
+      });
+
+      const avgRating = state.reviews.length
+        ? (state.reviews.reduce((s, r) => s + r.stars, 0) / state.reviews.length).toFixed(1)
+        : '5.0';
+
+      return `
+        <main class="max-w-7xl mx-auto px-4 py-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 class="text-2xl font-black">📊 Admin Boshqaruv va Moliya</h1>
+              <p class="text-xs text-stone-500">Barcha tushumlar, ofitsiantlar ulushi, menyu va PIN-kodlar boshqaruvi.</p>
+            </div>
+            <button onclick="exportOrdersCsv()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📥 CSV hisobot yuklash</button>
+          </div>
+
+          <!-- Tushum ko'rsatkichlari -->
+          <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+            <div class="p-4 rounded-2xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800">
+              <div class="text-[11px] font-bold text-stone-500">Jami tushum (To‘langan)</div>
+              <div class="font-black text-lg text-emerald-600 mt-1">${formatMoney(totalRevenue)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800">
+              <div class="text-[11px] font-bold text-stone-500">Taomlar tushumi</div>
+              <div class="font-black text-lg mt-1">${formatMoney(foodRevenue)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800">
+              <div class="text-[11px] font-bold text-stone-500">10% Xizmat haqi</div>
+              <div class="font-black text-lg text-orange-600 mt-1">${formatMoney(serviceRevenue)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800">
+              <div class="text-[11px] font-bold text-stone-500">Ofitsiantlar ulushidan keyin</div>
+              <div class="font-black text-lg text-indigo-600 mt-1">${formatMoney(totalRevenue - totalWaitersEarned)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800">
+              <div class="text-[11px] font-bold text-stone-500">Cheklar / O‘rtacha chek</div>
+              <div class="font-black text-sm mt-1">${paidOrders.length} yopilgan • ${openOrders.length} ochiq</div>
+              <div class="text-xs font-bold text-stone-500">${formatMoney(avgCheck)}</div>
+            </div>
+          </section>
+
+          <!-- Ofitsiantlar ulushi -->
+          <section class="p-5 rounded-3xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800 mb-6">
+            <h2 class="font-extrabold text-base mb-3">🧑‍💼 Ofitsiantlar hisob-kitobi (Stol chekidan foiz ulushi)</h2>
+            <div class="space-y-2.5 mb-4">
+              ${waiterStats.map(w => `
+                <div class="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-extrabold text-sm">${esc(w.name)} <span class="text-xs text-stone-500">(${w.ordersCount} ta yopilgan chek • jami ${formatMoney(w.tablesTotal)})</span></div>
+                    <div class="text-xs font-black text-emerald-600 mt-0.5">Ishlagan puli (${w.percent}%): ${formatMoney(w.earned)}</div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <label class="font-bold">Foiz %:
+                      <input id="wpct_${w.id}" type="number" value="${w.percent}" class="w-16 px-2 py-1 rounded-lg border border-stone-300 dark:border-zinc-700 bg-transparent">
+                    </label>
+                    <label class="font-bold">Stollar:
+                      <input id="wtbl_${w.id}" type="text" value="${w.tables.join(',')}" class="w-28 px-2 py-1 rounded-lg border border-stone-300 dark:border-zinc-700 bg-transparent">
+                    </label>
+                    <button onclick="updateWaiterShare('${w.id}')" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white font-extrabold">Saqlash</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="newWaiterName" type="text" placeholder="Yangi ofitsiant ismi" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+              <input id="newWaiterPercent" type="number" placeholder="Ulush % (masalan: 7)" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+              <input id="newWaiterTables" type="text" placeholder="Stollar (masalan: 1,2,3)" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+              <button onclick="addWaiterStaff()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">+ Ofitsiant qo‘shish</button>
+            </div>
+          </section>
+
+          <!-- PIN-kodlar boshqaruvi -->
+          <section class="p-5 rounded-3xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800 mb-6">
+            <h2 class="font-extrabold text-base mb-3">🔐 Xodimlar PIN-kodlari</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+              <label class="text-[11px] font-bold">Oshxona PIN:
+                <input id="pinKitchenInput" type="text" maxlength="4" value="${esc(state.pins.kitchen)}" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold">
+              </label>
+              <label class="text-[11px] font-bold">Ofitsiant PIN:
+                <input id="pinWaiterInput" type="text" maxlength="4" value="${esc(state.pins.waiter)}" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold">
+              </label>
+              <label class="text-[11px] font-bold">Admin PIN:
+                <input id="pinAdminInput" type="text" maxlength="4" value="${esc(state.pins.admin)}" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold">
+              </label>
+              <button onclick="saveStaffPins()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">PIN-kodlarni saqlash</button>
+            </div>
+          </section>
+
+          <!-- Menyu va Stop-list boshqaruvi -->
+          <section class="p-5 rounded-3xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800 mb-6">
+            <h2 class="font-extrabold text-base mb-3">🍽️ Menyu va Stop-list boshqaruvi</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 mb-4">
+              <input id="newDishName" type="text" placeholder="Taom nomi" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+              <input id="newDishPrice" type="number" placeholder="Narxi (so‘m)" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+              <input id="newDishPrep" type="number" placeholder="Vaqti (daq)" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs">
+              <select id="newDishCat" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold">
+                ${CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('')}
+              </select>
+              <button onclick="addNewDish()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold">+ Qo‘shish</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${state.menu.map(d => `
+                <div class="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-xs">${esc(d.name)}</div>
+                    <div class="text-[11px] text-stone-500">${formatMoney(d.price)} • ${d.prepTime} daq</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="toggleDishStock('${d.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${d.available ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                      ${d.available ? 'Sotuvda' : 'Stop-list'}
+                    </button>
+                    <button onclick="deleteDish('${d.id}')" class="px-2.5 py-1 rounded-lg bg-stone-200 dark:bg-zinc-800 text-[11px] font-bold">🗑️</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Mijoz baholari -->
+          <section class="p-5 rounded-3xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800">
+            <h2 class="font-extrabold text-base mb-3">⭐ Mijozlar bahosi va izohlari (O‘rtacha: ${avgRating} / 5.0)</h2>
+            <div class="space-y-2">
+              ${state.reviews.map(r => `
+                <div class="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <b>${r.table}-STOL</b> • <span class="text-amber-500">${'★'.repeat(r.stars)}</span>
+                    <div class="text-stone-600 dark:text-stone-300 mt-0.5">${esc(r.comment)}</div>
+                  </div>
+                  <span class="text-[11px] text-stone-400">${esc(r.time)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    // QR-kodlar sahifasi renderi
+    function renderQrView() {
+      const baseUrl = window.location.href.split('?')[0];
+      return `
+        <main class="max-w-7xl mx-auto px-4 py-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 class="text-2xl font-black">📱 Stollar uchun QR-kodlar</h1>
+              <p class="text-xs text-stone-500">Har bir stolga tegishli QR-kodni chop etib joylashtiring.</p>
+            </div>
+            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-extrabold">🖨️ Barchasini chop etish</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            ${Array.from({ length: 12 }, (_, idx) => idx + 1).map(tbl => {
+              const link = `${baseUrl}?table=${tbl}`;
+              const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(link)}`;
+              return `
+                <div class="p-4 rounded-3xl bg-[#faf6f0] dark:bg-[#1a1714] border border-stone-200 dark:border-zinc-800 text-center shadow-sm">
+                  <div class="font-black text-base text-orange-600 mb-1">O‘ZBEGIM TAOMLARI</div>
+                  <div class="inline-block px-3 py-0.5 rounded-full bg-zinc-900 text-white text-xs font-extrabold mb-3">${tbl}-STOL</div>
+                  <img src="${qrSrc}" alt="${tbl}-stol QR" class="w-36 h-36 mx-auto rounded-2xl bg-white p-2 border border-stone-200 mb-2">
+                  <div class="text-[11px] text-stone-500 font-semibold">Menyuni ochish uchun skanerlang</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </main>
+      `;
+    }
+
+    // Asosiy sahifa render funksiyasi
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+      let bodyHtml = '';
+      if (currentView === 'kitchen') bodyHtml = renderKitchenView();
+      else if (currentView === 'waiter') bodyHtml = renderWaiterView();
+      else if (currentView === 'admin') bodyHtml = renderAdminView();
+      else if (currentView === 'qr') bodyHtml = renderQrView();
+      else bodyHtml = renderMenuView();
+
+      app.innerHTML = renderHeader() + bodyHtml;
+    }
+
+    // Dastlabki render
+    render();
+  </script>
+</body>
+</html>
